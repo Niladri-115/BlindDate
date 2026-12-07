@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ======================================
+// ANONYMOUS USER SESSION
+// ======================================
+
+model AnonymousSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  preferences UserPreferences?
+
+  sentDecisions     MatchDecision[] @relation("DecisionSender")
+  receivedDecisions MatchDecision[] @relation("DecisionReceiver")
+
+  matchesAsUserA Match[] @relation("MatchUserA")
+  matchesAsUserB Match[] @relation("MatchUserB")
+
+  conversationsAsA Conversation[] @relation("ConversationUserA")
+  conversationsAsB Conversation[] @relation("ConversationUserB")
+
+  activeConversationSeats ActiveConversationSeat[]
+
+  sentMessages Message[] @relation("MessageSender")
+
+  blocksCreated  Block[] @relation("Blocker")
+  blocksReceived Block[] @relation("Blocked")
+
+  reportsCreated  Report[] @relation("Reporter")
+  reportsReceived Report[] @relation("Reported")
+
+  @@index([status])
+  @@index([expiresAt])
+}
+
+// ======================================
+// USER PREFERENCES
+// ======================================
+
+model UserPreferences {
+  id        String @id @default(cuid())
+  sessionId String @unique
+
+  age          Int
+  gender       String
+  interestedIn String
+
+  minAge Int
+  maxAge Int
+
+  city          String
+  maxDistanceKm Int    @default(25)
+
+  connectionTypes String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([city])
+  @@index([gender, interestedIn])
+  @@index([age])
+}
+
+// ======================================
+// MATCH / REJECT DECISIONS
+// ======================================
+
+model MatchDecision {
+  id String @id @default(cuid())
+
+  fromSessionId String
+  toSessionId   String
+
+  decision String
+
+  createdAt DateTime @default(now())
+
+  fromSession AnonymousSession @relation("DecisionSender", fields: [fromSessionId], references: [id], onDelete: Cascade)
+  toSession   AnonymousSession @relation("DecisionReceiver", fields: [toSessionId], references: [id], onDelete: Cascade)
+
+  @@unique([fromSessionId, toSessionId])
+  @@index([toSessionId])
+  @@index([decision])
+}
+
+// ======================================
+// ANONYMOUS CONVERSATIONS
+// ======================================
+
+model Conversation {
+  id String @id @default(cuid())
+
+  participantAId String
+  participantBId String
+
+  status String @default("ACTIVE")
+
+  endedById   String?
+  endedReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  endedAt   DateTime?
+
+  participantA AnonymousSession @relation("ConversationUserA", fields: [participantAId], references: [id], onDelete: Cascade)
+
+  participantB AnonymousSession @relation("ConversationUserB", fields: [participantBId], references: [id], onDelete: Cascade)
+
+  messages Message[]
+
+  activeSeats ActiveConversationSeat[]
+
+  match Match?
+
+  @@index([participantAId, status])
+  @@index([participantBId, status])
+  @@index([status, createdAt])
+}
+
+// ======================================
+// ACTIVE CONVERSATION SEATS
+// Enforces one active conversation
+// per user through a unique sessionId.
+// ======================================
+
+model ActiveConversationSeat {
+  id String @id @default(cuid())
+
+  sessionId     String
+  conversationId String
+
+  createdAt DateTime @default(now())
+
+  session AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId])
+  @@unique([conversationId, sessionId])
+  @@index([conversationId])
+}
+
+// ======================================
+// MUTUAL MATCHES
+// ======================================
+
+model Match {
+  id String @id @default(cuid())
+
+  userAId String
+  userBId String
+
+  conversationId String? @unique
+
+  status String @default("ACTIVE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userA AnonymousSession @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+
+  userB AnonymousSession @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@index([status])
+}
+
+// ======================================
+// PRIVATE CHAT MESSAGES
+// Supports both old match messages
+// and new anonymous conversation messages.
+// ======================================
+
+model Message {
+  id String @id @default(cuid())
+
+  matchId        String?
+  conversationId String?
+
+  senderSessionId String
+
+  content     String?
+  messageType String   @default("TEXT")
+  storagePath String?
+
+  createdAt DateTime @default(now())
+
+  match Match? @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  sender AnonymousSession @relation("MessageSender", fields: [senderSessionId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([conversationId, createdAt])
+  @@index([senderSessionId])
+}
+
+// ======================================
+// BLOCKED USERS
+// ======================================
+
+model Block {
+  id String @id @default(cuid())
+
+  blockerId String
+  blockedId String
+
+  createdAt DateTime @default(now())
+
+  blocker AnonymousSession @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+
+  blocked AnonymousSession @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+// ======================================
+// USER REPORTS
+// ======================================
+
+model Report {
+  id String @id @default(cuid())
+
+  reporterId String
+  reportedId String
+
+  reason  String
+  details String?
+
+  status String @default("PENDING")
+
+  createdAt DateTime @default(now())
+
+  reporter AnonymousSession @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  reported AnonymousSession @relation("Reported", fields: [reportedId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([reportedId])
+}

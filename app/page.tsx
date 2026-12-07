@@ -1,69 +1,158 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="relative min-h-screen overflow-hidden bg-[#170B14] text-[#FFF4F0] flex flex-col">
+
+      {/* BACKGROUND DECORATION */}
+
+      <div className="absolute top-[-200px] left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-pink-600/[0.07] blur-[140px] pointer-events-none" />
+
+      <div className="absolute bottom-0 right-0 w-[500px] h-[400px] rounded-full bg-rose-900/[0.10] blur-[130px] pointer-events-none" />
+
+      {/* NAVIGATION */}
+
+      <nav className="relative z-10 max-w-7xl w-full mx-auto flex items-center justify-between px-6 md:px-12 py-7 md:py-9">
+
+        {/* ORIGINAL BLINDDATE LOGO */}
+
+        <Link href="/" aria-label="BlindDate homepage">
+
+          <img
+            src="/blinddate-logo.webp"
+            alt="BLINDDATE"
+            className="w-[220px] md:w-[320px] h-auto object-contain -ml-5 md:-ml-10"
+          />
+
+        </Link>
+
+        <Link
+          href="/entry"
+          className="group rounded-full border border-pink-400/40 bg-pink-500/[0.08] px-7 md:px-9 py-3 text-sm md:text-base font-medium tracking-wide text-[#FFF4F0] transition-all duration-300 hover:bg-pink-600 hover:border-pink-500 hover:shadow-[0_0_25px_rgba(236,72,153,0.25)]"
+        >
+          Get Started
+          <span className="ml-2 text-pink-300 group-hover:text-white transition-colors">
+            →
+          </span>
+        </Link>
+
+      </nav>
+
+      {/* HERO SECTION */}
+
+      <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center py-24 md:py-32">
+
+        {/* EYEBROW */}
+
+        <div className="flex items-center gap-4 mb-10">
+
+          <span className="h-px w-10 bg-pink-500/50" />
+
+          <p className="text-[10px] md:text-xs uppercase tracking-[0.4em] text-pink-300">
+            Beyond First Impressions
           </p>
+
+          <span className="h-px w-10 bg-pink-500/50" />
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* MAIN HEADING */}
+
+        <h1
+          className="max-w-5xl text-5xl sm:text-6xl md:text-8xl leading-[1.12] font-normal tracking-tight"
+          style={{
+            fontFamily: "Georgia, 'Times New Roman', serif",
+          }}
+        >
+
+          Meet Someone.
+
+          <br />
+
+          <span className="italic text-[#EC4899]">
+            Without Knowing Them.
+          </span>
+
+        </h1>
+
+        {/* DIVIDER */}
+
+        <div className="flex items-center gap-3 mt-10 mb-8">
+
+          <span className="h-px w-8 bg-pink-500/40" />
+
+          <span className="text-pink-400 text-xl">
+            ♡
+          </span>
+
+          <span className="h-px w-8 bg-pink-500/40" />
+
         </div>
-      </main>
-    </div>
+
+        {/* DESCRIPTION */}
+
+        <p className="max-w-xl text-base md:text-lg leading-8 text-[#C1AEB9] font-light">
+
+          Forget appearances. Forget expectations.
+
+          <br className="hidden sm:block" />
+
+          Connect anonymously, discover chemistry,
+          and let genuine connections happen.
+
+        </p>
+
+        {/* CTA BUTTON */}
+
+        <Link
+          href="/entry"
+          className="group relative mt-12 inline-flex items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-[#D92772] to-[#EC4899] px-10 md:px-14 py-5 text-base md:text-lg font-semibold tracking-wide text-white shadow-[0_8px_35px_rgba(236,72,153,0.18)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_8px_45px_rgba(236,72,153,0.35)]"
+        >
+
+          <span className="relative z-10">
+            Start Your Blind Date
+          </span>
+
+          <span className="relative z-10 transition-transform duration-300 group-hover:translate-x-2">
+            →
+          </span>
+
+        </Link>
+
+        {/* PRIVACY DETAILS */}
+
+        <div className="flex items-center gap-3 mt-9 text-xs md:text-sm tracking-wide text-[#A9919E]">
+
+          <span>18+ Only</span>
+
+          <span className="text-pink-500/60">|</span>
+
+          <span>Anonymous</span>
+
+          <span className="text-pink-500/60">|</span>
+
+          <span>Private</span>
+
+        </div>
+
+      </section>
+
+      {/* FOOTER */}
+
+      <footer className="relative z-10 border-t border-[#593044]/40 px-6 py-7 text-center">
+
+        <p className="text-xs md:text-sm tracking-wide text-[#A9919E]">
+
+          Connect Beyond Appearances.
+
+          <span className="mx-2 text-pink-500/50">·</span>
+
+          © 2026 BLINDDATE.
+
+        </p>
+
+      </footer>
+
+    </main>
   );
 }
